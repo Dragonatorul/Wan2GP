@@ -1,0 +1,28 @@
+services:
+  wan2gp:
+    build:
+      context: .
+      args:
+        CUDA_ARCHITECTURES: ${CUDA_ARCHITECTURES:-8.6}
+    image: deepbeepmeep/wan2gp
+    container_name: wan2gp
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+    ports:
+      - "7860:7860"
+    volumes:
+      - .:/workspace
+      - ${HOME}/.cache/numba:/home/user/.cache/numba
+      - ${HOME}/.cache/matplotlib:/home/user/.cache/matplotlib
+      - ${HOME}/.cache/huggingface:/home/user/.cache/huggingface
+      - ${HOME}/.cache/torch:/home/user/.cache/torch
+    command: >
+      --profile ${WAN2GP_PROFILE:-4}
+      --attention sage
+      --compile
+      --perc-reserved-mem-max 1
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
